@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIGI-CONNECT — Inscription Participant</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A1628;
+    --navy2: #0D2137;
+    --blue: #0E4D92;
+    --cyan: #00B4D8;
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --white: #FFFFFF;
+    --off-white: #F4F7FB;
+    --light: #E8EFF8;
+    --muted: #7A90AA;
+    --text: #1A2940;
+    --border: rgba(0,180,216,0.18);
+    --border-strong: rgba(0,180,216,0.35);
+    --error: #E53E3E;
+    --error-bg: #FFF5F5;
+    --success: #38A169;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Header ── */
+  .hero {
+    background: var(--navy);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,216,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,216,.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .15em;
+    color: var(--cyan);
+    border: 1px solid rgba(0,180,216,.35);
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(26px, 5vw, 42px);
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: .4rem;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-sub {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .hero-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 1.4rem;
+  }
+  .hero-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    opacity: .25;
+  }
+  .hero-dot.active { opacity: 1; background: var(--gold); }
+
+  /* ── Form wrapper ── */
+  .form-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* ── Section ── */
+  .section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .section-head {
+    background: var(--navy2);
+    padding: .65rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    opacity: .7;
+    min-width: 24px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--white);
+    text-transform: uppercase;
+  }
+  .section-body { padding: 1.4rem 1.25rem; }
+
+  /* ── Grid ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .full { grid-column: 1 / -1; }
+
+  /* ── Fields ── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .req { color: var(--gold); margin-left: 2px; }
+
+  input[type=text],
+  input[type=email],
+  input[type=tel],
+  input[type=number],
+  select,
+  textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--off-white);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,180,216,.12);
+    background: var(--white);
+  }
+  input.is-error, select.is-error, textarea.is-error {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(229,62,62,.10);
+    background: var(--error-bg);
+  }
+  .field-error {
+    font-size: 11px;
+    color: var(--error);
+    margin-top: 2px;
+    display: none;
+  }
+  .field-error.visible { display: block; }
+
+  textarea { resize: vertical; min-height: 80px; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A90AA' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+  /* ── Chips ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 2px;
+    border: 1px solid var(--border-strong);
+    background: var(--off-white);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--cyan); color: var(--text); }
+  .chip.on { background: var(--navy); border-color: var(--cyan); color: var(--cyan); }
+  .chips.is-error .chip { border-color: var(--error); }
+  .chips-error {
+    font-size: 11px;
+    color: var(--error);
+    margin-top: 6px;
+    display: none;
+  }
+  .chips-error.visible { display: block; }
+
+  /* ── Checkbox ── */
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: .75rem;
+  }
+  .check-row input[type=checkbox] {
+    width: 16px; height: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    accent-color: var(--cyan);
+  }
+
+  /* ── Info box ── */
+  .infobox {
+    background: var(--navy2);
+    border-left: 3px solid var(--cyan);
+    padding: .9rem 1.1rem;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    border-radius: 0 3px 3px 0;
+    margin-top: 1rem;
+  }
+
+  /* ── Alert global ── */
+  .alert {
+    display: none;
+    padding: .9rem 1.1rem;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 1.2rem;
+    line-height: 1.6;
+  }
+  .alert.visible { display: block; }
+  .alert-error {
+    background: #FFF5F5;
+    border: 1px solid #FEB2B2;
+    color: #C53030;
+    border-left: 3px solid var(--error);
+  }
+  .alert-success {
+    background: #F0FFF4;
+    border: 1px solid #9AE6B4;
+    color: #276749;
+    border-left: 3px solid var(--success);
+    text-align: center;
+    padding: 1.5rem;
+  }
+  .alert-success .check-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: .5rem;
+  }
+  .alert-success strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: .3rem;
+  }
+
+  /* ── Submit ── */
+  .submit-wrap { margin-top: 2rem; }
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: var(--cyan);
+    color: var(--navy);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background .2s, transform .1s, opacity .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-submit:hover:not(:disabled) { background: var(--gold); }
+  .btn-submit:active { transform: scale(.99); }
+  .btn-submit:disabled { opacity: .7; cursor: not-allowed; }
+
+  /* Spinner */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(10,22,40,.3);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-label { opacity: .6; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: .05em;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Success screen ── */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 3rem 1.5rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .success-screen.visible { display: block; }
+  .success-icon { font-size: 52px; margin-bottom: 1rem; }
+  .success-screen h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    color: var(--navy);
+    margin-bottom: .6rem;
+  }
+  .success-screen p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .success-ref {
+    display: inline-block;
+    margin-top: 1.2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    background: var(--navy2);
+    padding: 6px 14px;
+    border-radius: 2px;
+    letter-spacing: .08em;
+  }
+
+  @media (max-width: 560px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">JCI JARDINS EL MOUROUJ</div>
+  <h1>DIGI-<span>CONNECT</span></h1>
+  <p class="hero-sub">Formulaire d'inscription · Participant · The DOT LAC1 · Mars 2025</p>
+  <div class="hero-dots">
+    <div class="hero-dot active"></div>
+    <div class="hero-dot"></div>
+    <div class="hero-dot"></div>
+    <div class="hero-dot"></div>
+  </div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- ── Alerte globale (erreurs serveur) ── -->
+  <div class="alert alert-error" id="global-alert"></div>
+
+  <!-- ── Écran de succès (remplace le formulaire) ── -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">✅</div>
+    <h2>INSCRIPTION CONFIRMÉE !</h2>
+    <p>Merci pour votre inscription à <strong>DIGI-CONNECT</strong>.<br>
+       Vous recevrez un e-mail de rappel <strong>48h avant l'événement</strong>.</p>
+    <span class="success-ref" id="success-ref"></span>
+  </div>
+
+  <form id="form1">
+
+    <!-- 1. Informations personnelles -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <span class="section-title">Informations personnelles</span>
+      </div>
+      <div class="section-body">
+        <div class="grid2">
+
+          <div class="field">
+            <label for="prenom">Prénom <span class="req">*</span></label>
+            <input type="text" id="prenom" name="prenom" placeholder="ex. Amine" autocomplete="given-name">
+            <span class="field-error" id="err-prenom"></span>
+          </div>
+
+          <div class="field">
+            <label for="nom">Nom <span class="req">*</span></label>
+            <input type="text" id="nom" name="nom" placeholder="ex. Ben Salah" autocomplete="family-name">
+            <span class="field-error" id="err-nom"></span>
+          </div>
+
+          <div class="field">
+            <label for="telephone">Numéro de téléphone <span class="req">*</span></label>
+            <input type="tel" id="telephone" name="telephone" placeholder="+216 XX XXX XXX" autocomplete="tel">
+            <span class="field-error" id="err-telephone"></span>
+          </div>
+
+          <div class="field">
+            <label for="email">Adresse e-mail <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="vous@email.com" autocomplete="email">
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <div class="field">
+            <label for="ville">Ville</label>
+            <input type="text" id="ville" name="ville" placeholder="ex. Tunis" autocomplete="address-level2">
+          </div>
+
+          <div class="field">
+            <label for="tranche_age">Tranche d'âge <span class="req">*</span></label>
+            <select id="tranche_age" name="tranche_age">
+              <option value="">Sélectionner…</option>
+              <option value="18 – 25 ans">18 – 25 ans</option>
+              <option value="26 – 35 ans">26 – 35 ans</option>
+              <option value="36 – 45 ans">36 – 45 ans</option>
+              <option value="46 ans et plus">46 ans et plus</option>
+            </select>
+            <span class="field-error" id="err-tranche_age"></span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Profil -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <span class="section-title">Votre profil</span>
+      </div>
+      <div class="section-body">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:.9rem;">
+          Sélectionnez le profil qui vous correspond le mieux <span class="req">*</span>
+        </p>
+        <div class="chips" id="chips-profil">
+          <div class="chip on" data-value="Startup / Entrepreneur" onclick="selectProfil(this)">Startup / Entrepreneur</div>
+          <div class="chip" data-value="Petite entreprise"        onclick="selectProfil(this)">Petite entreprise</div>
+          <div class="chip" data-value="Agence marketing"         onclick="selectProfil(this)">Agence marketing</div>
+          <div class="chip" data-value="Freelance"                onclick="selectProfil(this)">Freelance</div>
+          <div class="chip" data-value="Étudiant(e)"              onclick="selectProfil(this)">Étudiant(e)</div>
+          <div class="chip" data-value="Créateur de contenu"      onclick="selectProfil(this)">Créateur de contenu</div>
+          <div class="chip" data-value="Autre"                    onclick="selectProfil(this)">Autre</div>
+        </div>
+        <span class="chips-error" id="err-profil"></span>
+        <!-- Champ caché pour stocker la valeur du profil -->
+        <input type="hidden" id="profil" name="profil" value="Startup / Entrepreneur">
+      </div>
+    </div>
+
+    <!-- 3. Informations professionnelles -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <span class="section-title">Informations professionnelles</span>
+      </div>
+      <div class="section-body">
+        <div class="grid2">
+
+          <div class="field">
+            <label for="organisation">Entreprise / Organisation</label>
+            <input type="text" id="organisation" name="organisation" placeholder="Optionnel">
+          </div>
+
+          <div class="field">
+            <label for="secteur">Secteur d'activité</label>
+            <select id="secteur" name="secteur">
+              <option value="">Sélectionner…</option>
+              <option value="Tech & Digital">Tech & Digital</option>
+              <option value="Alimentation & Restauration">Alimentation & Restauration</option>
+              <option value="Santé">Santé</option>
+              <option value="Éducation">Éducation</option>
+              <option value="Commerce & Retail">Commerce & Retail</option>
+              <option value="Services">Services</option>
+              <option value="Créatif & Médias">Créatif & Médias</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="linkedin_instagram">Profil LinkedIn ou Instagram</label>
+            <input type="text" id="linkedin_instagram" name="linkedin_instagram" placeholder="URL ou @pseudo (optionnel)">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Sessions -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <span class="section-title">Sessions souhaitées</span>
+      </div>
+      <div class="section-body">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:.9rem;">
+          Quelles sessions comptez-vous suivre ? <span class="req">*</span>
+        </p>
+        <div class="chips" id="chips-sessions">
+          <div class="chip on" data-value="Panel 1 — Offline to Online"  onclick="toggleSession(this)">Panel 1 — Offline to Online</div>
+          <div class="chip on" data-value="Panel 2 — Digital Power Talk" onclick="toggleSession(this)">Panel 2 — Digital Power Talk</div>
+          <div class="chip"    data-value="AI Marketing Challenge"       onclick="toggleSession(this)">AI Marketing Challenge</div>
+          <div class="chip"    data-value="Sessions B2B Networking"      onclick="toggleSession(this)">Sessions B2B Networking</div>
+          <div class="chip"    data-value="Espace exposition"            onclick="toggleSession(this)">Espace exposition</div>
+          <div class="chip"    data-value="Réseautage libre"             onclick="toggleSession(this)">Réseautage libre</div>
+        </div>
+        <span class="chips-error" id="err-sessions"></span>
+      </div>
+    </div>
+
+    <!-- 5. Découverte & attentes -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <span class="section-title">Découverte & attentes</span>
+      </div>
+      <div class="section-body">
+        <div class="grid2">
+
+          <div class="field">
+            <label for="source_decouverte">Comment avez-vous entendu parler de l'événement ? <span class="req">*</span></label>
+            <select id="source_decouverte" name="source_decouverte">
+              <option value="">Sélectionner…</option>
+              <option value="Instagram / Facebook">Instagram / Facebook</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Bouche à oreille">Bouche à oreille</option>
+              <option value="Réseau JCI">Réseau JCI</option>
+              <option value="Autre">Autre</option>
+            </select>
+            <span class="field-error" id="err-source_decouverte"></span>
+          </div>
+
+          <div class="field">
+            <label for="objectif_principal">Objectif principal de votre participation <span class="req">*</span></label>
+            <select id="objectif_principal" name="objectif_principal">
+              <option value="">Sélectionner…</option>
+              <option value="Trouver une agence digitale">Trouver une agence digitale</option>
+              <option value="Réseauter avec des pairs">Réseauter avec des pairs</option>
+              <option value="Apprendre de nouvelles stratégies">Apprendre de nouvelles stratégies</option>
+              <option value="Découvrir les outils IA">Découvrir les outils IA</option>
+              <option value="Autre">Autre</option>
+            </select>
+            <span class="field-error" id="err-objectif_principal"></span>
+          </div>
+
+          <div class="field full">
+            <label for="attentes_specifiques">Qu'attendez-vous spécifiquement de cet événement ?</label>
+            <textarea id="attentes_specifiques" name="attentes_specifiques"
+              placeholder="Optionnel — votre message nous aide à mieux préparer la journée"></textarea>
+          </div>
+
+        </div>
+
+        <div class="infobox">
+          Les participants confirmés recevront un e-mail de rappel 48h avant l'événement.
+          Les places sont limitées — les inscriptions ferment 24h avant l'événement.
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="consentement_photo" name="consentement_photo" checked>
+          <span>J'accepte d'être photographié(e) / filmé(e) lors de l'événement à des fins de communication</span>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="consentement_cgu" name="consentement_cgu">
+          <span>J'accepte les conditions générales et la politique de confidentialité de l'événement <span class="req">*</span></span>
+        </div>
+        <span class="field-error" id="err-consentement_cgu" style="margin-top:6px;"></span>
+
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="btn-submit" id="btn-submit">
+        <div class="spinner"></div>
+        <span class="btn-label">CONFIRMER MON INSCRIPTION →</span>
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<div class="footer">DIGI-CONNECT · JCI Jardins El Mourouj · The DOT LAC1, Tunis · Mars 2025</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT — Connexion au backend Node.js / Express
+     ══════════════════════════════════════════════════════════ -->
+<script>
+
+  // ── 🔧 Configuration ─────────────────────────────────────
+  const API_BASE = 'http://localhost:3000/api';
+
+  // ── Sélection du profil (choix unique) ───────────────────
+  function selectProfil(el) {
+    document.querySelectorAll('#chips-profil .chip').forEach(c => c.classList.remove('on'));
+    el.classList.add('on');
+    document.getElementById('profil').value = el.dataset.value;
+    clearError('profil');
+  }
+
+  // ── Sélection des sessions (choix multiple) ──────────────
+  function toggleSession(el) {
+    el.classList.toggle('on');
+    clearError('sessions');
+  }
+
+  // ── Collecte des données du formulaire ───────────────────
+  function collectFormData() {
+    // Sessions sélectionnées
+    const sessions = [...document.querySelectorAll('#chips-sessions .chip.on')]
+      .map(c => c.dataset.value);
+
+    return {
+      // Section 01
+      prenom:      document.getElementById('prenom').value.trim(),
+      nom:         document.getElementById('nom').value.trim(),
+      telephone:   document.getElementById('telephone').value.trim(),
+      email:       document.getElementById('email').value.trim(),
+      ville:       document.getElementById('ville').value.trim(),
+      tranche_age: document.getElementById('tranche_age').value,
+
+      // Section 02
+      profil: document.getElementById('profil').value,
+
+      // Section 03
+      organisation:       document.getElementById('organisation').value.trim(),
+      secteur:            document.getElementById('secteur').value,
+      linkedin_instagram: document.getElementById('linkedin_instagram').value.trim(),
+
+      // Section 04
+      sessions,
+
+      // Section 05
+      source_decouverte:    document.getElementById('source_decouverte').value,
+      objectif_principal:   document.getElementById('objectif_principal').value,
+      attentes_specifiques: document.getElementById('attentes_specifiques').value.trim(),
+
+      // Consentements
+      consentement_photo: document.getElementById('consentement_photo').checked,
+      consentement_cgu:   document.getElementById('consentement_cgu').checked,
+    };
+  }
+
+  // ── Validation côté client (pré-envoi rapide) ────────────
+  function validateClient(data) {
+    const errors = {};
+
+    if (!data.prenom)       errors.prenom       = 'Le prénom est obligatoire.';
+    if (!data.nom)          errors.nom          = 'Le nom est obligatoire.';
+    if (!data.telephone)    errors.telephone    = 'Le téléphone est obligatoire.';
+    if (!data.email)        errors.email        = "L'email est obligatoire.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+                            errors.email        = 'Adresse email invalide.';
+    if (!data.tranche_age)  errors.tranche_age  = "La tranche d'âge est obligatoire.";
+    if (!data.profil)       errors.profil       = 'Veuillez sélectionner un profil.';
+    if (data.sessions.length === 0)
+                            errors.sessions     = 'Sélectionnez au moins une session.';
+    if (!data.source_decouverte)
+                            errors.source_decouverte = 'Ce champ est obligatoire.';
+    if (!data.objectif_principal)
+                            errors.objectif_principal = 'Ce champ est obligatoire.';
+    if (!data.consentement_cgu)
+                            errors.consentement_cgu = 'Vous devez accepter les conditions générales.';
+
+    return errors;
+  }
+
+  // ── Affichage des erreurs ─────────────────────────────────
+  function showErrors(errors) {
+    clearAllErrors();
+    Object.entries(errors).forEach(([field, message]) => {
+      // Erreur sur champ texte / select
+      const input = document.getElementById(field) ||
+                    document.querySelector(`[name="${field}"]`);
+      const errEl = document.getElementById(`err-${field}`);
+
+      if (input && !['profil','sessions','consentement_cgu'].includes(field)) {
+        input.classList.add('is-error');
+      }
+      if (errEl) {
+        errEl.textContent = message;
+        errEl.classList.add('visible');
+      }
+
+      // Erreur sur chips sessions
+      if (field === 'sessions') {
+        document.getElementById('chips-sessions').classList.add('is-error');
+      }
+      // Erreur chips profil
+      if (field === 'profil') {
+        document.getElementById('chips-profil').classList.add('is-error');
+      }
+    });
+
+    // Scroll vers la première erreur
+    const firstErr = document.querySelector('.is-error, .chips.is-error');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearError(field) {
+    const input = document.getElementById(field);
+    const errEl = document.getElementById(`err-${field}`);
+    if (input) input.classList.remove('is-error');
+    if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+    const chips = document.getElementById(`chips-${field}`);
+    if (chips) chips.classList.remove('is-error');
+  }
+
+  function clearAllErrors() {
+    document.querySelectorAll('.is-error').forEach(el => el.classList.remove('is-error'));
+    document.querySelectorAll('.field-error, .chips-error').forEach(el => {
+      el.textContent = '';
+      el.classList.remove('visible');
+    });
+    const alert = document.getElementById('global-alert');
+    alert.textContent = '';
+    alert.classList.remove('visible');
+  }
+
+  function showGlobalError(message) {
+    const alert = document.getElementById('global-alert');
+    alert.innerHTML = `<strong>⚠ Erreur</strong> — ${message}`;
+    alert.classList.add('visible');
+    alert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ── État du bouton ────────────────────────────────────────
+  function setLoading(loading) {
+    const btn = document.getElementById('btn-submit');
+    if (loading) {
+      btn.classList.add('loading');
+      btn.disabled = true;
+      btn.querySelector('.btn-label').textContent = 'Envoi en cours…';
+    } else {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      btn.querySelector('.btn-label').textContent = 'CONFIRMER MON INSCRIPTION →';
+    }
+  }
+
+  // ── Affichage de l'écran de succès ───────────────────────
+  function showSuccess(data) {
+    document.getElementById('form1').style.display = 'none';
+    document.getElementById('global-alert').style.display = 'none';
+
+    const screen = document.getElementById('success-screen');
+    screen.classList.add('visible');
+
+    // Afficher la référence UUID courte
+    if (data && data.id) {
+      const shortId = data.id.split('-')[0].toUpperCase();
+      document.getElementById('success-ref').textContent = `Référence : #${shortId}`;
+    }
+
+    screen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Nettoyage live des erreurs à la saisie ────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    ['prenom','nom','telephone','email','ville','tranche_age',
+     'source_decouverte','objectif_principal','attentes_specifiques',
+     'organisation','secteur','linkedin_instagram'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => clearError(id));
+      if (el) el.addEventListener('change', () => clearError(id));
+    });
+    document.getElementById('consentement_cgu')
+      .addEventListener('change', () => clearError('consentement_cgu'));
+  });
+
+  // ── Soumission du formulaire ──────────────────────────────
+  document.getElementById('form1').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = collectFormData();
+
+    // 1. Validation côté client
+    const clientErrors = validateClient(data);
+    if (Object.keys(clientErrors).length > 0) {
+      showErrors(clientErrors);
+      return;
+    }
+
+    // 2. Envoi vers l'API
+    setLoading(true);
+    clearAllErrors();
+
+    try {
+      const response = await fetch(`${API_BASE}/inscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        // ✅ Succès
+        showSuccess(result.data);
+
+      } else if (response.status === 422 && result.errors) {
+        // ❌ Erreurs de validation serveur
+        const serverErrors = {};
+        result.errors.forEach(err => {
+          serverErrors[err.field] = err.message;
+        });
+        showErrors(serverErrors);
+
+      } else if (response.status === 409) {
+        // ❌ Email déjà inscrit
+        showErrors({ email: result.message });
+
+      } else {
+        // ❌ Erreur générique
+        showGlobalError(result.message || 'Une erreur inattendue est survenue. Veuillez réessayer.');
+      }
+
+    } catch (networkError) {
+      // ❌ Erreur réseau (serveur injoignable)
+      showGlobalError(
+        'Impossible de contacter le serveur. Vérifiez votre connexion ou réessayez dans quelques instants.'
+      );
+      console.error('Erreur réseau :', networkError);
+
+    } finally {
+      setLoading(false);
+    }
+  });
+
+</script>
+</body>
+</html>
